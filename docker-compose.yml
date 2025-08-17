@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  mcp-todo-server:
+    build: .
+    container_name: mcp-todo-server
+    environment:
+      - MCP_STORAGE_TYPE=file
+      - MCP_DATA_DIR=/app/data
+      - MCP_LOG_LEVEL=INFO
+    volumes:
+      - todo_data:/app/data
+    restart: unless-stopped
+    networks:
+      - mcp_network
+
+  # Database option - PostgreSQL
+  mcp-todo-server-db:
+    build: .
+    container_name: mcp-todo-server-db
+    environment:
+      - MCP_STORAGE_TYPE=database
+      - MCP_DATABASE_URL=postgresql://mcp_user:mcp_password@postgres:5432/mcp_todos
+      - MCP_LOG_LEVEL=INFO
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    networks:
+      - mcp_network
+    profiles:
+      - database
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: mcp-postgres
+    environment:
+      - POSTGRES_DB=mcp_todos
+      - POSTGRES_USER=mcp_user
+      - POSTGRES_PASSWORD=mcp_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    networks:
+      - mcp_network
+    profiles:
+      - database
+
+volumes:
+  todo_data:
+  postgres_data:
+
+networks:
+  mcp_network:
+    driver: bridge

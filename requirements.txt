@@ -1,0 +1,12 @@
+fastmcp>=0.5.0
+pydantic>=2.0.0
+appdirs>=1.4.4
+psycopg2-binary>=2.9.0  # For PostgreSQL support
+
+# Development dependencies
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+pytest-cov>=4.0.0
+black>=23.0.0
+flake8>=6.0.0
+mypy>=1.0.0
